@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunnybrook Garden — a gardening game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="title-block">
+      <h1>🌻 Sunnybrook Garden</h1>
+      <div id="goalLabel" class="sub">Goal: 500 coins by Winter's end</div>
+    </div>
+    <div class="season-block">
+      <div id="seasonName" class="season-name">Spring — Day 1 of 7</div>
+      <div id="calendarStrip" class="calendar-strip"></div>
+      <div id="seasonBlurb" class="sub">Cool soil, quick sprouts.</div>
+    </div>
+    <div class="day-block">
+      <div><span id="dayLabel">Day 1 / 28</span> · <span id="seasonLabel" class="season-pill">Spring</span></div>
+      <div id="coinsLabel" class="coins">40 coins</div>
+      <div id="earnedLabel" class="sub">Earned so far: 0 coins</div>
+    </div>
+  </header>
+
+  <div id="main-row">
+    <aside id="left-panel">
+      <h2>🌱 Seed Shop</h2>
+      <p class="hint">Click a seed to plant it. Click it again to buy one. Keys 1–6 pick seeds.</p>
+      <div id="seedShop"></div>
+      <h2>🧺 Harvest Basket</h2>
+      <div id="harvestList"></div>
+      <button id="sellBtn" class="big-btn">Sell harvest (S)</button>
+      <div class="can-box">
+        <div id="canLabel">💧 Can: 100%</div>
+        <div class="can-bar"><div id="canFill"></div></div>
+        <button id="refillBtn" class="small-btn">Refill at pond (R)</button>
+      </div>
+    </aside>
+
+    <div id="garden-wrap">
+      <canvas id="garden" width="1024" height="560"></canvas>
+      <div id="toolbar">
+        <span id="toolLabel">Tool: Planting Radish (1–6 to switch seed)</span>
+        <span id="statsLabel" class="sub"></span>
+      </div>
+      <div id="controls">
+        <button id="endDayBtn" class="big-btn">🌙 End Day (Space)</button>
+        <button id="pauseBtn" class="small-btn">Pause (P)</button>
+        <button id="restartBtn" class="small-btn">Restart (new game)</button>
+      </div>
+      <div id="message" class="hidden"></div>
+      <p class="hint">Click a bed to plant · W for the watering can · H to harvest · water daily or crops stall · ripe crops sparkle ✦ · seasons reward different crops</p>
+    </div>
+  </div>
+
+  <div id="titleOverlay" class="overlay">
+    <div class="overlay-card">
+      <h1>🌻 Sunnybrook Garden</h1>
+      <p>Four seasons. Twenty-eight days. One little garden, all yours.</p>
+      <p>Plant seeds, water the soil, and harvest before the season turns.
+      Radishes are quick, pumpkins pay big in autumn, tomatoes love the summer sun —
+      and a crop left thirsty in the wrong season will wither.</p>
+      <p><b>How to play:</b> click a bed to plant · <b>W</b> watering can · <b>H</b> harvest ·
+      <b>Space</b> end the day · <b>R</b> refill the can at the pond · <b>S</b> sell the harvest.</p>
+      <button id="startBtn" class="big-btn">Start gardening (Enter)</button>
+    </div>
+  </div>
+
+  <div id="summaryOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2 id="summaryTitle">Night 1 — Spring</h2>
+      <div id="summaryBody"></div>
+      <button id="summaryBtn" class="big-btn" onclick="window.__game.closeSummary()">Start the new day (Enter)</button>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2>⏸ Paused</h2>
+      <p>The garden waits. Press P to keep gardening.</p>
+    </div>
+  </div>
+
+  <div id="finaleOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h2 id="finaleTitle">🌻 The Year Is Done</h2>
+      <div id="finaleBody"></div>
+      <button id="finaleBtn" class="big-btn" onclick="window.__game.restart()">Play another year (Enter)</button>
+    </div>
+  </div>
+</div>
+
+<script src="crops.js"></script>
+<script src="seasons.js"></script>
+<script src="soil.js"></script>
+<script src="inventory.js"></script>
+<script src="audio.js"></script>
+<script src="render.js"></script>
+<script src="debug.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
