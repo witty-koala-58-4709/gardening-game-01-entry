@@ -11,7 +11,8 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Run it twice: both runs must write byte-identical output.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -60,8 +61,64 @@ function writeDossier(): void {
   }
 }
 
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    total += entry.isDirectory() ? countFiles(join(dir, entry.name)) : 1;
+  }
+  return total;
+}
+
+// Check the hand-in is complete before reporting success: the game entry
+// point, the screenshots and the dossier must all be present and non-empty,
+// and the dossier must parse. A failure here is a hard error, not a warning,
+// so a broken output directory can never be mistaken for a finished entry.
+function verifyHandIn(): void {
+  const failures: string[] = [];
+  const gameIndex = join(OUTPUT_DIR, 'game', 'index.html');
+  if (!existsSync(gameIndex) || statSync(gameIndex).size === 0) {
+    failures.push('game/index.html is missing or empty');
+  }
+  const screenshotsDir = join(OUTPUT_DIR, 'screenshots');
+  const screenshotNames = existsSync(screenshotsDir)
+    ? readdirSync(screenshotsDir).filter((name) => statSync(join(screenshotsDir, name)).isFile())
+    : [];
+  if (screenshotNames.length === 0) {
+    failures.push('screenshots/ holds no files');
+  }
+  for (const name of screenshotNames) {
+    if (statSync(join(screenshotsDir, name)).size === 0) {
+      failures.push(`screenshots/${name} is empty`);
+    }
+  }
+  const dossierPath = join(OUTPUT_DIR, 'dossier.json');
+  let dossierBytes = Buffer.alloc(0);
+  if (!existsSync(dossierPath) || statSync(dossierPath).size === 0) {
+    failures.push('dossier.json is missing or empty');
+  } else {
+    dossierBytes = readFileSync(dossierPath);
+    try {
+      JSON.parse(dossierBytes.toString('utf8'));
+    } catch {
+      failures.push('dossier.json does not parse as JSON');
+    }
+  }
+  if (failures.length > 0) {
+    for (const failure of failures) {
+      console.error(`main.ts: hand-in check failed: ${failure}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+  const sha256 = createHash('sha256').update(dossierBytes).digest('hex');
+  console.log(
+    `main.ts: hand-in summary — ${countFiles(join(OUTPUT_DIR, 'game'))} files in game/, ` +
+      `${screenshotNames.length} screenshots, dossier.json ${dossierBytes.length} bytes sha256 ${sha256}`,
+  );
+}
+
 copyEntryIntoOutput();
 writeDossier();
 if (process.exitCode !== 1) {
-  console.log(`main.ts: wrote ${OUTPUT_DIR}/dossier.json from game/ and screenshots/`);
+  verifyHandIn();
 }
