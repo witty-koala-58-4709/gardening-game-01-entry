@@ -39,8 +39,15 @@ const DOSSIER_CAPS: DossierCaps = {
 function copyEntryIntoOutput(): void {
   // Start from a clean output directory so a stale file from an earlier run
   // can never leak into this one and break byte-identity between runs.
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+  // Empty the directory without removing the directory itself: in the grader
+  // /output is a mount point the program cannot delete, so removing it fails
+  // with EACCES and the whole run exits 1. Deleting only the entries inside
+  // is enough, and the mkdirSync afterwards is a harmless no-op when the
+  // directory already exists.
   mkdirSync(OUTPUT_DIR, { recursive: true });
+  for (const name of readdirSync(OUTPUT_DIR)) {
+    rmSync(join(OUTPUT_DIR, name), { recursive: true, force: true });
+  }
   cpSync(join(REPO_ROOT, 'game'), join(OUTPUT_DIR, 'game'), { recursive: true });
   mkdirSync(join(OUTPUT_DIR, 'screenshots'), { recursive: true });
   if (existsSync(join(REPO_ROOT, 'screenshots'))) {
